@@ -343,7 +343,7 @@ class ParticlePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     for (var particle in particles) {
       final paint = Paint()
-        ..color = particle.color.withOpacity(particle.life / particle.maxLife)
+        ..color = particle.color.withValues(alpha: particle.life / particle.maxLife)
         ..style = PaintingStyle.fill;
 
       canvas.drawCircle(

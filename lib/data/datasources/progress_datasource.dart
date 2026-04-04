@@ -7,6 +7,7 @@ class ProgressDataSource {
   static const String _progressBoxName = 'puzzle_progress';
   static const String _statsBoxName = 'puzzle_stats';
   static const String _streakKey = 'daily_streak';
+  // ignore: unused_field
   static const String _lastPlayedKey = 'last_played_date';
 
   late Box<Map> _progressBox;

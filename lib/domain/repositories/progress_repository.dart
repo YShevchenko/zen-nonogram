@@ -1,4 +1,5 @@
 import '../entities/puzzle_state.dart';
+import '../entities/cell_state.dart';
 
 /// Repository interface for user progress tracking
 abstract class ProgressRepository {
@@ -22,4 +23,18 @@ abstract class ProgressRepository {
 
   /// Clear all progress (for reset)
   Future<void> clearAllProgress();
+
+  /// Save progress with individual parameters (used by Riverpod notifier)
+  Future<void> saveProgress({
+    required int puzzleId,
+    required List<List<CellState>> grid,
+    required int hintsUsed,
+    required DateTime startTime,
+    DateTime? completedTime,
+    required bool isCompleted,
+    required int stars,
+  });
+
+  /// Get progress for a specific puzzle
+  Future<PuzzleState?> getProgress(int puzzleId);
 }

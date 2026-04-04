@@ -1,83 +1,97 @@
 import 'package:flutter/material.dart';
-import '../../domain/entities/puzzle.dart';
-import '../../data/datasources/puzzle_datasource.dart';
-import 'simple_puzzle_screen.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class SimpleMenuScreen extends StatefulWidget {
+import '../providers/providers.dart';
+import 'simple_puzzle_screen.dart';
+import 'settings_screen.dart';
+
+class SimpleMenuScreen extends ConsumerWidget {
   const SimpleMenuScreen({super.key});
 
   @override
-  State<SimpleMenuScreen> createState() => _SimpleMenuScreenState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final puzzlesAsync = ref.watch(puzzlesListProvider);
 
-class _SimpleMenuScreenState extends State<SimpleMenuScreen> {
-  List<Puzzle>? _puzzles;
-  bool _isLoading = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadPuzzles();
-  }
-
-  Future<void> _loadPuzzles() async {
-    final dataSource = PuzzleDataSource();
-    final models = await dataSource.loadAllPuzzles();
-
-    setState(() {
-      _puzzles = models.map((m) => m.toDomain()).toList();
-      _isLoading = false;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('🧩 Zen Nonogram'),
         centerTitle: true,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.settings),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const SettingsScreen(),
+                ),
+              );
+            },
+          ),
+        ],
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : _puzzles == null || _puzzles!.isEmpty
-              ? const Center(child: Text('No puzzles found'))
-              : ListView.builder(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: _puzzles!.length,
-                  itemBuilder: (context, index) {
-                    final puzzle = _puzzles![index];
+      body: puzzlesAsync.when(
+        data: (puzzles) {
+          if (puzzles.isEmpty) {
+            return const Center(child: Text('No puzzles found'));
+          }
 
-                    return Card(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      child: ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: Theme.of(context).colorScheme.primary,
-                          child: Text(
-                            '${puzzle.size}',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
+          return ListView.builder(
+            padding: const EdgeInsets.all(16),
+            itemCount: puzzles.length,
+            itemBuilder: (context, index) {
+              final puzzle = puzzles[index];
+
+              return Card(
+                margin: const EdgeInsets.only(bottom: 12),
+                child: ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: Theme.of(context).colorScheme.primary,
+                    child: Text(
+                      '${puzzle.size}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  title: Text('Puzzle #${puzzle.id}'),
+                  subtitle: Text(
+                    '${puzzle.size}x${puzzle.size} - ${puzzle.difficulty}',
+                  ),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (puzzle.isCompleted)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (int i = 0; i < (puzzle.bestStars ?? 0); i++)
+                              const Icon(Icons.star, color: Colors.amber, size: 16),
+                            const SizedBox(width: 8),
+                          ],
                         ),
-                        title: Text('Puzzle #${puzzle.id}'),
-                        subtitle: Text(
-                          '${puzzle.size}x${puzzle.size} - ${puzzle.difficulty}',
-                        ),
-                        trailing: const Icon(Icons.play_arrow),
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  SimplePuzzleScreen(puzzleId: puzzle.id),
-                            ),
-                          );
-                        },
+                      const Icon(Icons.play_arrow),
+                    ],
+                  ),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => SimplePuzzleScreen(puzzleId: puzzle.id),
                       ),
                     );
                   },
                 ),
+              );
+            },
+          );
+        },
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, stack) => Center(
+          child: Text('Error loading puzzles: $error'),
+        ),
+      ),
     );
   }
 }

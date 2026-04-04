@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 import '../../domain/entities/puzzle.dart';
-import '../../domain/entities/puzzle_state.dart';
 import '../../domain/entities/cell_state.dart';
 import '../../core/theme/app_theme.dart';
 
 class NonogramGridPainter extends CustomPainter {
   final Puzzle puzzle;
-  final PuzzleState state;
+  final List<List<CellState>> grid;
 
   NonogramGridPainter({
     required this.puzzle,
-    required this.state,
+    required this.grid,
   });
 
   @override
@@ -21,7 +20,6 @@ class NonogramGridPainter extends CustomPainter {
     final clueAreaWidth = 60.0;
     final clueAreaHeight = 60.0;
     final availableWidth = size.width - clueAreaWidth;
-    final availableHeight = size.height - clueAreaHeight;
     final cellSize = (availableWidth / gridSize).clamp(20.0, 60.0);
 
     // Draw column clues
@@ -121,7 +119,7 @@ class NonogramGridPainter extends CustomPainter {
       for (int col = 0; col < gridSize; col++) {
         final x = clueAreaWidth + col * cellSize;
         final y = clueAreaHeight + row * cellSize;
-        final cellState = state.grid[row][col];
+        final cellState = grid[row][col];
 
         // Draw cell background
         final cellPaint = Paint();
@@ -220,6 +218,6 @@ class NonogramGridPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(NonogramGridPainter oldDelegate) {
-    return state != oldDelegate.state;
+    return grid != oldDelegate.grid || puzzle != oldDelegate.puzzle;
   }
 }

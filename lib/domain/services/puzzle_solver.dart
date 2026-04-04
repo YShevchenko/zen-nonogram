@@ -5,7 +5,7 @@ import '../entities/cell_state.dart';
 class PuzzleSolver {
   /// Solve a single line (row or column) and return guaranteed cells
   /// Returns list of (index, CellState) tuples for cells that can be determined
-  static List<(int, CellState)> solveLine(
+  List<(int, CellState)> solveLine(
     List<int> clues,
     List<CellState> currentLine,
   ) {
@@ -45,7 +45,7 @@ class PuzzleSolver {
   }
 
   /// Generate leftmost valid placement of clues
-  static List<bool>? _generateLeftmost(
+  List<bool>? _generateLeftmost(
     List<int> clues,
     int n,
     List<CellState> currentLine,
@@ -110,7 +110,7 @@ class PuzzleSolver {
   }
 
   /// Generate rightmost valid placement of clues
-  static List<bool>? _generateRightmost(
+  List<bool>? _generateRightmost(
     List<int> clues,
     int n,
     List<CellState> currentLine,
@@ -175,7 +175,7 @@ class PuzzleSolver {
   }
 
   /// Check if puzzle is complete and correct
-  static bool isPuzzleComplete(
+  bool isPuzzleComplete(
     List<List<CellState>> grid,
     List<List<bool>> solution,
   ) {
@@ -200,7 +200,7 @@ class PuzzleSolver {
 
   /// Get best hint for current puzzle state
   /// Returns (row/col index, is_row, hint_cells) where hint_cells is list of (index, CellState)
-  static (int, bool, List<(int, CellState)>)? getBestHint(
+  (int, bool, List<(int, CellState)>)? getBestHint(
     List<List<CellState>> grid,
     List<List<int>> rowClues,
     List<List<int>> colClues,

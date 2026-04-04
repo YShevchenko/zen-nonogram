@@ -1,4 +1,5 @@
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
 
 // ============================================================================
 // AUDIO MANAGER - Background music and sound effects
@@ -56,7 +57,7 @@ class AudioManager {
     } catch (e) {
       // Music file not found or error - silently fail
       // Add actual music file to assets/audio/music.mp3 when ready
-      print('Music file not found: $asset');
+      debugPrint('Music file not found: $asset');
     }
   }
 
@@ -98,7 +99,7 @@ class AudioManager {
     } catch (e) {
       // Sound file not found or error - silently fail
       // Add actual sound files when ready
-      print('Sound file not found: ${sfx.asset}');
+      debugPrint('Sound file not found: ${sfx.asset}');
     }
   }
 
